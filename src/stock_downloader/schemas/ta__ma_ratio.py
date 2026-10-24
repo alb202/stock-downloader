@@ -1,5 +1,5 @@
 from pandas import Timestamp
-from pandera.pandas import DataFrameSchema, Column, Check, Index
+from pandera.pandas import Check, Column, DataFrameSchema, Index
 
 ta__ma_ratio_schema = DataFrameSchema(
     columns={

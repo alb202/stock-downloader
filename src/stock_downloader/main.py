@@ -1,52 +1,59 @@
 #!/usr/bin/env python3
 
-from stock_downloader.utilities import validate_folder, rename_and_select_columns
-from stock_downloader.data.nasdaq import NasdaqDownloader
+import duckdb
+import polars as pl
+from loguru import logger
+
+# from pandas import DataFrame, concat
 from stock_downloader.data.index_symbols import GetIndexSymbols
 from stock_downloader.data.listed_symbols import StockSymbolDownloader
+from stock_downloader.data.loaders import load_config, load_mappings
+from stock_downloader.data.nasdaq import NasdaqDownloader
+from stock_downloader.data.select_symbols import select_symbols, symbolLists
 from stock_downloader.data.yfinance_batch import YahooFinanceBatchDownloader
 from stock_downloader.data.yfinance_info import YahooFinanceTickerInfo
 from stock_downloader.data.yfinance_price import YahooFinancePriceHistory
-from stock_downloader.data.yfinance_sectors import YahooFinanceSectorInfo
-
-from stock_downloader.technical_analysis.talib import (
-    run_all_talib,
-    run_all_custom_ta,
-)
-from stock_downloader.technical_analysis.ta_definitions import (
-    talib_functions,
-    pattern_columns,
-    custom_ta_sets__ma_ratio,
-    custom_ta_sets__change_ratio,
-    custom_ta_sets__future,
-    custom_ta_sets__regression_channel,
-    custom_ta_sets__regression_channel_ma,
-)
-from stock_downloader.technical_analysis.regression import run_all_regression
-from stock_downloader.database.db import write_table, check_database
-from stock_downloader.schemas.indicies import indicies_schema
+from stock_downloader.database.db import check_database, write_table
 from stock_downloader.schemas.equity_info import equity_info_schema
 from stock_downloader.schemas.etf_info import etf_info_schema
-from stock_downloader.schemas.price import price_schema
+from stock_downloader.schemas.heikin_ashi import heikin_ashi_schema
+from stock_downloader.schemas.indicies import indicies_schema
+from stock_downloader.schemas.ma_future import ma_future_schema
 from stock_downloader.schemas.nasdaq_symbols import nasdaq_symbols_schema
+from stock_downloader.schemas.obv_macd import obv_macd_schema
 from stock_downloader.schemas.other_symbols import other_symbols_schema
-from stock_downloader.schemas.talib import talib_schema
-from stock_downloader.schemas.ta__change import ta__change_schema
-from stock_downloader.schemas.ta__ma_ratio import ta__ma_ratio_schema
+from stock_downloader.schemas.price import price_schema
 from stock_downloader.schemas.regression import regression_schema
 from stock_downloader.schemas.regression_indicators import regression_indicators_schema
-from stock_downloader.schemas.regression_indicators_ma import regression_indicators_ma_schema
-from stock_downloader.schemas.ma_future import ma_future_schema
 
-from stock_downloader.data.loaders import load_mappings, load_config
-from stock_downloader.data.select_symbols import select_symbols, symbolLists
+# from stock_downloader.schemas.regression_indicators_ma import regression_indicators_ma_schema
+from stock_downloader.schemas.ta__change import ta__change_schema
+from stock_downloader.schemas.ta__ma_ratio import ta__ma_ratio_schema
+from stock_downloader.schemas.talib import talib_schema
 
-import duckdb
-from loguru import logger
-from pandas import DataFrame, concat
+# from stock_downloader.technical_analysis.regression import run_all_regression
+from stock_downloader.technical_analysis.regression_polars import run_polars_regression
+from stock_downloader.technical_analysis.ta_definitions import (
+    custom_ta_sets__change_ratio,
+    custom_ta_sets__future,
+    custom_ta_sets__heikin_ashi,
+    custom_ta_sets__ma_ratio,
+    custom_ta_sets__obv_macd,
+    custom_ta_sets__regression_channel,
+    # custom_ta_sets__regression_channel_ma,
+    pattern_columns,
+    talib_functions,
+)
+
+# from stock_downloader.data.yfinance_sectors import YahooFinanceSectorInfo
+from stock_downloader.technical_analysis.talib import (
+    run_all_custom_ta,
+    run_all_talib,
+)
+from stock_downloader.utilities import rename_and_select_columns, validate_folder
 
 
-def main(sample_num: int | float = None):
+def main(sample_num: float | None = None):
     logger.info("Running Stock Downloader!")
 
     logger.info("Load the configuration file")
@@ -136,36 +143,94 @@ def main(sample_num: int | float = None):
 
     price_df = all_price.data.copy(deep=True)
 
+    # Write to database
+    logger.info("Create database connection")
+    db = duckdb.connect(db_folder / f"{config.get('database').get('database_name')}.db")
+
+    logger.info("Calculate OBV MACD values")
+    # print(price_df)
+    obv_macd__df = run_all_custom_ta(data_df=price_df, functions=custom_ta_sets__obv_macd)
+    obv_macd__df.to_parquet(output_folder / "obv_macd.parquet", index=False)
+    obv_macd__df = rename_and_select_columns(df=obv_macd__df, mappings=column_mappings.get("obv_macd"))
+    write_table(db=db, df=obv_macd_schema.validate(obv_macd__df), table="obv_macd")
+
+    logger.info("Calculate Heikin Ashi values")
+    # print(price_df)
+    heikin_ashi__df = run_all_custom_ta(data_df=price_df, functions=custom_ta_sets__heikin_ashi)
+    heikin_ashi__df.to_parquet(output_folder / "heikin_ashi.parquet", index=False)
+    heikin_ashi__df = rename_and_select_columns(df=heikin_ashi__df, mappings=column_mappings.get("heikin_ashi"))
+
+    # print(heikin_ashi__df)
+
+    write_table(db=db, df=heikin_ashi_schema.validate(heikin_ashi__df), table="heikin_ashi")
+
     logger.info("Start regression analysis")
-    regression_results: list = []
-    regression_indicators_results: list = []
-    regression_indicators_ma_results: list = []
 
-    for name, regression_config in config.get("regression").items():
-        logger.info("Find best regression lines")
-        regression_df_ = run_all_regression(price_df=price_df, regression_config=regression_config).assign(name=name)
-
-        logger.info("Calculate regression channel relative price positions")
-        regression_indicators_df_ = run_all_custom_ta(
-            data_df=price_df.merge(regression_df_.rename(columns={"date": "Date"}), on=["symbol", "Date"], how="inner"),
-            functions=custom_ta_sets__regression_channel,
-        ).assign(name=name)
-        logger.info("Calculate regression moving averages")
-        regression_indicators_ma_df_ = run_all_custom_ta(
-            data_df=regression_indicators_df_, functions=custom_ta_sets__regression_channel_ma
-        ).assign(name=name)
-
-        regression_results.append(regression_df_)
-        regression_indicators_results.append(regression_indicators_df_)
-        regression_indicators_ma_results.append(regression_indicators_ma_df_)
-
-    regression_df: DataFrame = concat(regression_results)
-    regression_indicators_df: DataFrame = concat(regression_indicators_results)
-    regression_indicators_ma_df: DataFrame = concat(regression_indicators_ma_results)
-
+    logger.info("Find best regression lines")
+    regression_df = run_polars_regression(
+        df=pl.DataFrame(price_df),
+        **config.get("regression_polars"),
+        # min_days=20,
+        # max_days=1460,
+        # r_min=0.6,
+        # prominence_multiplier=0.0001,
+        # peak_distance=50,
+        # label_col="symbol",
+        # date_col="Date",
+        # regression_date_col="START_DATE",
+        # value_col="Close",
+        # stddev_multiplier=2.0,
+    ).to_pandas()
     regression_df.to_parquet(output_folder / "regression_data.parquet", index=False)
-    regression_indicators_df.to_parquet(output_folder / "regression_indicators.parquet", index=False)
-    regression_indicators_ma_df.to_parquet(output_folder / "regression_indicators_ma.parquet", index=False)
+
+    # print(len(regression_df))
+    # print(regression_df.head(20))
+    # print(regression_df.info())
+
+    # print(len(price_df))
+    # print(price_df.head(20))
+    # print(price_df.info())
+
+    regression_indicator_data = price_df.merge(regression_df, on=["symbol", "Date"], how="inner")
+    # print(len(regression_indicator_data))
+    # print(regression_indicator_data.head(20))
+    # print(regression_indicator_data.info())
+
+    logger.info("Calculate regression channel relative price positions")
+    regression_indicators_df = run_all_custom_ta(data_df=regression_indicator_data, functions=custom_ta_sets__regression_channel)
+
+    # logger.info("Calculate regression moving averages")
+    # regression_indicators_ma_df = run_all_custom_ta(data_df=regression_indicators_df, functions=custom_ta_sets__regression_channel_ma)
+
+    # regression_results: list = []
+    # regression_indicators_results: list = []
+    # regression_indicators_ma_results: list = []
+
+    # for name, regression_config in config.get("regression").items():
+    #     logger.info("Find best regression lines")
+    #     regression_df_ = run_all_regression(price_df=price_df, regression_config=regression_config).assign(name=name)
+
+    #     logger.info("Calculate regression channel relative price positions")
+    #     regression_indicators_df_ = run_all_custom_ta(
+    #         data_df=price_df.merge(regression_df_.rename(columns={"date": "Date"}), on=["symbol", "Date"], how="inner"),
+    #         functions=custom_ta_sets__regression_channel,
+    #     ).assign(name=name)
+    #     logger.info("Calculate regression moving averages")
+    #     regression_indicators_ma_df_ = run_all_custom_ta(
+    #         data_df=regression_indicators_df_, functions=custom_ta_sets__regression_channel_ma
+    #     ).assign(name=name)
+
+    #     regression_results.append(regression_df_)
+    #     regression_indicators_results.append(regression_indicators_df_)
+    #     regression_indicators_ma_results.append(regression_indicators_ma_df_)
+
+    # regression_df: DataFrame = concat(regression_results)
+    # regression_indicators_df: DataFrame = concat(regression_indicators_results)
+    # regression_indicators_ma_df: DataFrame = concat(regression_indicators_ma_results)
+
+    # regression_df.to_parquet(output_folder / "regression_data.parquet", index=False)
+    # regression_indicators_df.to_parquet(output_folder / "regression_indicators.parquet", index=False)
+    # regression_indicators_ma_df.to_parquet(output_folder / "regression_indicators_ma.parquet", index=False)
 
     logger.info("Calculate talib indicators")
     talib__df = run_all_talib(data_df=price_df, functions=talib_functions, pattern_columns=pattern_columns)
@@ -207,19 +272,16 @@ def main(sample_num: int | float = None):
     ta__ma_ratio__df = rename_and_select_columns(df=ta__ma_ratio__df, mappings=column_mappings.get("ta__ma_ratio"))
     ma_future_df = rename_and_select_columns(df=ma_future_df, mappings=column_mappings.get("ma_future"))
 
-    regression_df = rename_and_select_columns(df=regression_df, mappings=column_mappings.get("regression")).sort_values(
-        ["symbol", "date", "name"]
+    regression_df = rename_and_select_columns(df=regression_df, mappings=column_mappings.get("regression_polars")).sort_values(
+        ["symbol", "date", "k"]
     )
+
     regression_indicators_df = rename_and_select_columns(
         df=regression_indicators_df, mappings=column_mappings.get("regression_indicators")
-    ).sort_values(["symbol", "date", "name"])
-    regression_indicators_ma_df = rename_and_select_columns(
-        df=regression_indicators_ma_df, mappings=column_mappings.get("regression_indicators_ma")
-    ).sort_values(["symbol", "date", "name"])
-
-    # Write to database
-    logger.info("Create database connection")
-    db = duckdb.connect(db_folder / f"{config.get('database').get('database_name')}.db")
+    ).sort_values(["symbol", "date"])
+    # regression_indicators_ma_df = rename_and_select_columns(
+    #     df=regression_indicators_ma_df, mappings=column_mappings.get("regression_indicators_ma")
+    # ).sort_values(["symbol", "date"])
 
     logger.info("Write each dataframe to database")
     write_table(db=db, df=nasdaq_symbols_df, table="nasdaq_symbols")
@@ -233,7 +295,7 @@ def main(sample_num: int | float = None):
     write_table(db=db, df=ta__ma_ratio_schema.validate(ta__ma_ratio__df), table="ta__ma_ratio")
     write_table(db=db, df=regression_schema.validate(regression_df), table="regression")
     write_table(db=db, df=regression_indicators_schema.validate(regression_indicators_df), table="regression_indicators")
-    write_table(db=db, df=regression_indicators_ma_schema.validate(regression_indicators_ma_df), table="regression_indicators_ma")
+    # write_table(db=db, df=regression_indicators_ma_schema.validate(regression_indicators_ma_df), table="regression_indicators_ma")
     write_table(db=db, df=ma_future_schema.validate(ma_future_df), table="ma_future")
 
     logger.info("Close connection to database")
@@ -241,4 +303,4 @@ def main(sample_num: int | float = None):
 
 
 if __name__ == "__main__":
-    main(sample_num=1)
+    main(sample_num=2)

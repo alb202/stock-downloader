@@ -1,21 +1,19 @@
-from pandas import DataFrame, to_datetime, Timestamp, Series, concat
+# from dataclasses import dataclass, field
+from datetime import timedelta
 
 # import json
 # import time
 import numpy as np
-
-from tqdm.auto import tqdm
+from pandas import DataFrame, Series, Timestamp, concat, to_datetime
 from scipy.stats import linregress
 
 # from typing import Optional
 from scipy.stats._stats_py import LinregressResult
+from tqdm.auto import tqdm
 
-# from dataclasses import dataclass, field
-from datetime import timedelta
 # from numpy import array
 # import plotly.graph_objects as go
-
-from stock_downloader.models.data_classes import RegressionResult, RegressionLines, BestCorrelation, BestResults
+from stock_downloader.models.data_classes import BestCorrelation, BestResults, RegressionLines, RegressionResult
 
 
 def back_in_time(date: Timestamp, days: int = 200) -> Timestamp:

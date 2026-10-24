@@ -43,9 +43,20 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "name": Column(
-            dtype="object",
-            checks=None,
+        "start_date": Column(
+            dtype="datetime64[ns]",
+            checks=[
+                Check.greater_than_or_equal_to(
+                    min_value=Timestamp("1900-01-1 00:00:00"),
+                    raise_warning=False,
+                    ignore_na=True,
+                ),
+                Check.less_than_or_equal_to(
+                    max_value=Timestamp("2030-01-01 00:00:00"),
+                    raise_warning=False,
+                    ignore_na=True,
+                ),
+            ],
             nullable=False,
             unique=False,
             coerce=True,
@@ -65,7 +76,7 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "CHANNEL_CLOSE_VS_MINUS": Column(
+        "CHANNEL_CLOSE_VS_LOWER": Column(
             dtype="float64",
             checks=None,
             nullable=False,
@@ -76,7 +87,7 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "CHANNEL_CLOSE_VS_PLUS": Column(
+        "CHANNEL_CLOSE_VS_UPPER": Column(
             dtype="float64",
             checks=None,
             nullable=False,
@@ -98,7 +109,7 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "CHANNEL_LOW_VS_MINUS": Column(
+        "CHANNEL_LOW_VS_LOWER": Column(
             dtype="float64",
             checks=None,
             nullable=False,
@@ -109,7 +120,7 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "CHANNEL_LOW_VS_PLUS": Column(
+        "CHANNEL_LOW_VS_UPPER": Column(
             dtype="float64",
             checks=None,
             nullable=False,
@@ -131,7 +142,7 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "CHANNEL_HIGH_VS_MINUS": Column(
+        "CHANNEL_HIGH_VS_LOWER": Column(
             dtype="float64",
             checks=None,
             nullable=False,
@@ -142,7 +153,7 @@ regression_indicators_schema = DataFrameSchema(
             description=None,
             title=None,
         ),
-        "CHANNEL_HIGH_VS_PLUS": Column(
+        "CHANNEL_HIGH_VS_UPPER": Column(
             dtype="float64",
             checks=None,
             nullable=False,

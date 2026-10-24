@@ -1,5 +1,6 @@
-from pandas import read_html, DataFrame
 from pathlib import Path, PosixPath, WindowsPath
+
+from pandas import DataFrame, read_html
 
 
 class GetIndexSymbols:
@@ -14,13 +15,13 @@ class GetIndexSymbols:
 
     COLUMN_RENAME = {
         "sp500": {"Symbol": "symbol", "Company Name": "company_name"},
-        "dowjones": {"Symbol": "symbol"},
+        "dowjones": {"Symbol": "symbol", "Company": "company_name"},
         "nasdaq100": {"Symbol": "symbol", "Company Name": "company_name", "No.": "number", "% Change": "_%_Change"},
     }
 
     INDEX_LIST = {
         "sp500": {"url": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "table_index": 0},
-        "dowjones": {"url": "https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average", "table_index": 1},
+        "dowjones": {"url": "https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies", "table_index": 0},
         "nasdaq100": {"url": "https://stockanalysis.com/list/nasdaq-100-stocks/", "table_index": 0},
     }
 
@@ -65,6 +66,6 @@ class GetIndexSymbols:
             if not tables:
                 raise ValueError("No tables found on the page.")
             return tables[table]  # First table
-        except Exception as e:
+        except (Exception) as e:
             print(f"Error fetching table: {e}")
             return DataFrame()  # Return empty DataFrame on error

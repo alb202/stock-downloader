@@ -1,3 +1,6 @@
+from .heikin_ashi import heikin_ashi
+from .obv_macd import obv_macd
+
 talib_functions = [
     {"HT_DCPERIOD": {"real": "close"}},
     {"HT_DCPHASE": {"real": "close"}},
@@ -7,7 +10,7 @@ talib_functions = [
     #  {'ACOS': {'real': 'close'}},
     {"ADX": {"high": "high", "low": "low", "close": "close", "timeperiod": 30}},
     {"ADXR": {"high": "high", "low": "low", "close": "close", "timeperiod": 30}},
-    {"APO": {"real": "close", "fastperiod": 12, "slowperiod": 26, "matype": 0}},
+    # {"APO": {"real": "close", "fastperiod": 12, "slowperiod": 26, "matype": 0}},
     {"AROON": {"high": "high", "low": "low", "timeperiod": 30}},
     {"AROONOSC": {"high": "high", "low": "low", "timeperiod": 30}},
     {"BOP": {"open": "open", "high": "high", "low": "low", "close": "close"}},
@@ -34,9 +37,9 @@ talib_functions = [
     {"PLUS_DI": {"high": "high", "low": "low", "close": "close", "timeperiod": 30}},
     {"PLUS_DM": {"high": "high", "low": "low", "timeperiod": 30}},
     {"PPO": {"real": "close", "fastperiod": 12, "slowperiod": 26, "matype": 0}},
-    {"ROC": {"real": "close", "timeperiod": 30}},
-    {"ROCP": {"real": "close", "timeperiod": 30}},
-    {"ROCR": {"real": "close", "timeperiod": 30}},
+    # {"ROC": {"real": "close", "timeperiod": 30}},
+    # {"ROCP": {"real": "close", "timeperiod": 30}},
+    # {"ROCR": {"real": "close", "timeperiod": 30}},
     {"ROCR100": {"real": "close", "timeperiod": 30}},
     {"RSI": {"real": "close", "timeperiod": 14}},
     {"RSI": {"real": "close", "timeperiod": 30}},
@@ -193,19 +196,19 @@ talib_functions = [
     {"LINEARREG": {"real": "close", "timeperiod": 50}},
     {"LINEARREG": {"real": "close", "timeperiod": 100}},
     {"LINEARREG": {"real": "close", "timeperiod": 200}},
-    {"LINEARREG": {"real": "close", "timeperiod": 400}},
+    # {"LINEARREG": {"real": "close", "timeperiod": 400}},
     # {"LINEARREG_ANGLE": {"real": "close", "timeperiod": 30}},
     # {"LINEARREG_INTERCEPT": {"real": "close", "timeperiod": 30}},
     {"LINEARREG_SLOPE": {"real": "close", "timeperiod": 20}},
     {"LINEARREG_SLOPE": {"real": "close", "timeperiod": 50}},
     {"LINEARREG_SLOPE": {"real": "close", "timeperiod": 100}},
     {"LINEARREG_SLOPE": {"real": "close", "timeperiod": 200}},
-    {"LINEARREG_SLOPE": {"real": "close", "timeperiod": 400}},
+    # {"LINEARREG_SLOPE": {"real": "close", "timeperiod": 400}},
     {"STDDEV": {"real": "close", "timeperiod": 20, "nbdev": 1}},
     {"STDDEV": {"real": "close", "timeperiod": 50, "nbdev": 1}},
     {"STDDEV": {"real": "close", "timeperiod": 100, "nbdev": 1}},
     {"STDDEV": {"real": "close", "timeperiod": 200, "nbdev": 1}},
-    {"STDDEV": {"real": "close", "timeperiod": 400, "nbdev": 1}},
+    # {"STDDEV": {"real": "close", "timeperiod": 400, "nbdev": 1}},
     {"TSF": {"real": "close", "timeperiod": 30}},
     {"VAR": {"real": "close", "timeperiod": 30, "nbdev": 1}},
     {"ATR": {"high": "high", "low": "low", "close": "close", "timeperiod": 30}},
@@ -221,27 +224,27 @@ custom_ta_sets__ma_ratio = [
     {
         "output": "SMA_RATIO_7_14",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "SMA_14", "col2": "SMA_30"},
+        "columns": {"col1": "SMA_7", "col2": "SMA_14"},
     },
     {
         "output": "SMA_RATIO_7_30",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "SMA_14", "col2": "SMA_30"},
+        "columns": {"col1": "SMA_7", "col2": "SMA_30"},
     },
     {
         "output": "SMA_RATIO_7_50",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "SMA_14", "col2": "SMA_50"},
+        "columns": {"col1": "SMA_7", "col2": "SMA_50"},
     },
     {
         "output": "SMA_RATIO_7_100",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "SMA_14", "col2": "SMA_100"},
+        "columns": {"col1": "SMA_7", "col2": "SMA_100"},
     },
     {
         "output": "SMA_RATIO_7_200",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "SMA_14", "col2": "SMA_200"},
+        "columns": {"col1": "SMA_7", "col2": "SMA_200"},
     },
     {
         "output": "SMA_RATIO_14_30",
@@ -296,27 +299,27 @@ custom_ta_sets__ma_ratio = [
     {
         "output": "EMA_RATIO_7_14",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "EMA_14", "col2": "EMA_30"},
+        "columns": {"col1": "EMA_7", "col2": "EMA_30"},
     },
     {
         "output": "EMA_RATIO_7_30",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "EMA_14", "col2": "EMA_30"},
+        "columns": {"col1": "EMA_7", "col2": "EMA_30"},
     },
     {
         "output": "EMA_RATIO_7_50",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "EMA_14", "col2": "EMA_50"},
+        "columns": {"col1": "EMA_7", "col2": "EMA_50"},
     },
     {
         "output": "EMA_RATIO_7_100",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "EMA_14", "col2": "EMA_100"},
+        "columns": {"col1": "EMA_7", "col2": "EMA_100"},
     },
     {
         "output": "EMA_RATIO_7_200",
         "func": lambda col1, col2: col1 / col2,
-        "columns": {"col1": "EMA_14", "col2": "EMA_200"},
+        "columns": {"col1": "EMA_7", "col2": "EMA_200"},
     },
     {
         "output": "EMA_RATIO_14_30",
@@ -388,11 +391,11 @@ custom_ta_sets__ma_ratio = [
         "func": lambda col1, col2, col3: (col1 - col2) / col3,
         "columns": {"col1": "Close", "col2": "LINEARREG_200", "col3": "STDDEV_200_1"},
     },
-    {
-        "output": "LINEARREG_400_ZSCORE",
-        "func": lambda col1, col2, col3: (col1 - col2) / col3,
-        "columns": {"col1": "Close", "col2": "LINEARREG_400", "col3": "STDDEV_400_1"},
-    },
+    # {
+    #     "output": "LINEARREG_400_ZSCORE",
+    #     "func": lambda col1, col2, col3: (col1 - col2) / col3,
+    #     "columns": {"col1": "Close", "col2": "LINEARREG_400", "col3": "STDDEV_400_1"},
+    # },
     {
         "output": "CLOSE_SMA_7_RATIO",
         "func": lambda col1, col2: col1 / col2,
@@ -485,65 +488,177 @@ custom_ta_sets__ma_ratio = [
     },
 ]
 
+# Calculate the Heiken Ashi prices
+custom_ta_sets__heikin_ashi = [
+    {
+        "output": ["HA_open", "HA_high", "HA_low", "HA_close", "HA_trend", "HA_trend_switch", "HA_trend_length"],
+        "func": heikin_ashi,
+        "columns": {"open_data": "Open", "high_data": "High", "low_data": "Low", "close_data": "Close"},
+    },
+]
+
+# Calculate the OBV MACD
+custom_ta_sets__obv_macd = [
+    {
+        "output": [
+            "obv_macd_line",
+            "obv_signal_line",
+            "obv_histogram",
+            "obv_normalized_strength",
+            "obv_smoothed_strength",
+            "obv_crossover_status",
+            "obv_histogram_status",
+            "obv_crossover_point",
+        ],
+        "func": obv_macd,
+        "columns": {"open_data": "Open", "high_data": "High", "low_data": "Low", "close_data": "Close", "volume_data": "Volume"},
+    },
+]
+
+
+# # Calculate the OBV MACD
+# custom_ta_sets__obv_macd = [
+#     {
+#         "output": [
+#             "OBV_Price_Spread",
+#             "OBV_Spread",
+#             "OBV_Shadow",
+#             "OBV_Output",
+#             "OBV_EMA",
+#             "OBV_Selected_MA",
+#             "OBV_Slow_MA",
+#             "OBV_MACD",
+#             "OBV_TT1",
+#             "OBV_Channel",
+#             "OBV_Channel_Deviation",
+#             "OBV_Channel_Step",
+#             "OBV_Direction",
+#             "OBV_Signal",
+#             "OBV_Pivot",
+#             "OBV_Pivot_Max_Close",
+#             "OBV_Pivot_Max_Upper",
+#             "OBV_Pivot_Min_Close",
+#             "OBV_Pivot_Min_Lower",
+#         ],
+#         "func": obv_macd,
+#         "columns": {"open_data": "Open", "high_data": "High", "low_data": "Low", "close_data": "Close", "volume_data": "Volume"},
+#     },
+# ]
+
+
 # Indicators derived from the raw price data
 custom_ta_sets__regression_channel = [
-    {"output": "CHANNEL_CLOSE_VS_LINE", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "Close", "col2": "line_end_y"}},
-    {"output": "CHANNEL_CLOSE_VS_MINUS", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "Close", "col2": "line_minus_end_y"}},
-    {"output": "CHANNEL_CLOSE_VS_PLUS", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "Close", "col2": "line_plus_end_y"}},
-    {"output": "CHANNEL_LOW_VS_LINE", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "Low", "col2": "line_end_y"}},
-    {"output": "CHANNEL_LOW_VS_MINUS", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "Low", "col2": "line_minus_end_y"}},
-    {"output": "CHANNEL_LOW_VS_PLUS", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "Low", "col2": "line_plus_end_y"}},
-    {"output": "CHANNEL_HIGH_VS_LINE", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "High", "col2": "line_end_y"}},
-    {"output": "CHANNEL_HIGH_VS_MINUS", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "High", "col2": "line_minus_end_y"}},
-    {"output": "CHANNEL_HIGH_VS_PLUS", "func": lambda col1, col2: col1 / col2, "columns": {"col1": "High", "col2": "line_plus_end_y"}},
+    {
+        "output": "CHANNEL_CLOSE_VS_LINE",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "Close", "col2": "LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_CLOSE_VS_LOWER",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "Close", "col2": "LOWER_LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_CLOSE_VS_UPPER",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "Close", "col2": "UPPER_LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_LOW_VS_LINE",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "Low", "col2": "LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_LOW_VS_LOWER",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "Low", "col2": "LOWER_LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_LOW_VS_UPPER",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "Low", "col2": "UPPER_LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_HIGH_VS_LINE",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "High", "col2": "LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_HIGH_VS_LOWER",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "High", "col2": "LOWER_LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
+    {
+        "output": "CHANNEL_HIGH_VS_UPPER",
+        "func": lambda col1, col2: col1 / col2,
+        "columns": {"col1": "High", "col2": "UPPER_LINE_END_Y"},
+        "join_columns": ["START_DATE"],
+    },
 ]
 
 # Indicators derived from the raw price data
 custom_ta_sets__regression_channel_ma = [
     {
-        "output": "CHANNEL_CLOSE_VS_MINUS_MA5",
+        "output": "CHANNEL_CLOSE_VS_LOWER_MA5",
         "func": lambda col1: col1.rolling(window=5).mean(),
-        "columns": {"col1": "CHANNEL_CLOSE_VS_MINUS"},
+        "columns": {"col1": "CHANNEL_CLOSE_VS_LOWER"},
+        "join_columns": ["START_DATE"],
     },
     {
-        "output": "CHANNEL_CLOSE_VS_MINUS_MA10",
+        "output": "CHANNEL_CLOSE_VS_LOWER_MA10",
         "func": lambda col1: col1.rolling(window=10).mean(),
-        "columns": {"col1": "CHANNEL_CLOSE_VS_MINUS"},
+        "columns": {"col1": "CHANNEL_CLOSE_VS_LOWER"},
+        "join_columns": ["START_DATE"],
     },
     {
-        "output": "CHANNEL_CLOSE_VS_MINUS_MA15",
+        "output": "CHANNEL_CLOSE_VS_LOWER_MA15",
         "func": lambda col1: col1.rolling(window=15).mean(),
-        "columns": {"col1": "CHANNEL_CLOSE_VS_MINUS"},
+        "columns": {"col1": "CHANNEL_CLOSE_VS_LOWER"},
+        "join_columns": ["START_DATE"],
     },
     {
         "output": "CHANNEL_CLOSE_VS_LINE_MA5",
         "func": lambda col1: col1.rolling(window=5).mean(),
         "columns": {"col1": "CHANNEL_CLOSE_VS_LINE"},
+        "join_columns": ["START_DATE"],
     },
     {
         "output": "CHANNEL_CLOSE_VS_LINE_MA10",
         "func": lambda col1: col1.rolling(window=10).mean(),
         "columns": {"col1": "CHANNEL_CLOSE_VS_LINE"},
+        "join_columns": ["START_DATE"],
     },
     {
         "output": "CHANNEL_CLOSE_VS_LINE_MA15",
         "func": lambda col1: col1.rolling(window=15).mean(),
         "columns": {"col1": "CHANNEL_CLOSE_VS_LINE"},
+        "join_columns": ["START_DATE"],
     },
     {
-        "output": "CHANNEL_CLOSE_VS_PLUS_MA5",
+        "output": "CHANNEL_CLOSE_VS_UPPER_MA5",
         "func": lambda col1: col1.rolling(window=5).mean(),
-        "columns": {"col1": "CHANNEL_CLOSE_VS_PLUS"},
+        "columns": {"col1": "CHANNEL_CLOSE_VS_UPPER"},
+        "join_columns": ["START_DATE"],
     },
     {
-        "output": "CHANNEL_CLOSE_VS_PLUS_MA10",
+        "output": "CHANNEL_CLOSE_VS_UPPER_MA10",
         "func": lambda col1: col1.rolling(window=10).mean(),
-        "columns": {"col1": "CHANNEL_CLOSE_VS_PLUS"},
+        "columns": {"col1": "CHANNEL_CLOSE_VS_UPPER"},
+        "join_columns": ["START_DATE"],
     },
     {
-        "output": "CHANNEL_CLOSE_VS_PLUS_MA15",
+        "output": "CHANNEL_CLOSE_VS_UPPER_MA15",
         "func": lambda col1: col1.rolling(window=15).mean(),
-        "columns": {"col1": "CHANNEL_CLOSE_VS_PLUS"},
+        "columns": {"col1": "CHANNEL_CLOSE_VS_UPPER"},
+        "join_columns": ["START_DATE"],
     },
 ]
 

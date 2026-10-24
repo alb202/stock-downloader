@@ -8,6 +8,9 @@ def downcast_numeric_columns(df):
     Returns a new DataFrame with optimized dtypes.
     """
     df_optimized = df.copy()
+
+    # print(df_optimized.info())
+    # print(df_optimized)
     for col in df_optimized.select_dtypes(include=["int", "float"]).columns:
         col_type = df_optimized[col].dtype
         if "int" in str(col_type):

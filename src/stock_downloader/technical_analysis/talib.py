@@ -1,8 +1,9 @@
-from pandas import DataFrame, Series, concat
 from functools import reduce
-import talib as ta
+
+from pandas import DataFrame, Series, concat
 from tqdm.auto import tqdm
 
+import talib as ta
 from stock_downloader.utilities import downcast_numeric_columns
 
 
@@ -21,7 +22,7 @@ def run_talib_functions(df: DataFrame, functions: list[dict], pattern_columns: l
     results = []
 
     for function_set in functions:
-        func_name = list(function_set.keys())[0]
+        func_name = next(iter(function_set.keys()))
         params = function_set.get(func_name)
 
         try:
@@ -36,7 +37,7 @@ def run_talib_functions(df: DataFrame, functions: list[dict], pattern_columns: l
             # Build argument list for this TA-Lib function
             args = {}
             # print(func, params)
-            for pname in params.keys():
+            for pname in params:
                 if pname in input_map:
                     args[pname] = input_map[pname]
                 else:
@@ -89,23 +90,40 @@ def run_talib_functions(df: DataFrame, functions: list[dict], pattern_columns: l
 
 def run_custom_ta(df: DataFrame, functions: list[dict]) -> DataFrame:
     # Store each function's result dataframe
-    results = []
-
+    results: list = []
+    # print(f"Running custom TA for symbol {df.symbol.iloc[0]}")
     for function_set in functions:
         output_name = function_set.get("output")
         func = function_set.get("func")
+        join_columns = [] if "join_columns" not in function_set.keys() else function_set.get("join_columns")
         args = {k: df[v] for k, v in function_set.get("columns").items()}
-
+        index_columns = ["Date", "symbol"]
         try:
             # Call the function
             output = func(**args)
-            df_out = output.rename(output_name).to_frame()
+
+            if isinstance(output, Series) and isinstance(output_name, list):
+                raise ValueError(f"This function {func.__name__} returned a Series, but the output columns are a list {output_name}.")
+
+            if isinstance(output, DataFrame) and isinstance(output_name, str):
+                raise ValueError(f"This function {func.__name__} returned a DataFrame, but the output column is a string {output_name}.")
+
+            if isinstance(output, Series):
+                df_out = output.rename(output_name).to_frame()  # If the output is a series, convert it to a dataframe
+            else:
+                df_out = output.loc[:, output_name]  # If the output is already dataframe, select the output series
+
+            # print("df_out0", df_out)
 
             # Add Date and symbol
-            df_out["Date"] = df["Date"]
-            df_out["symbol"] = df["symbol"]
-            df_out = df_out.set_index(["Date", "symbol"])
-
+            df_out["Date"] = df["Date"].to_numpy()
+            df_out["symbol"] = df["symbol"].to_numpy()
+            # print("df_out1", df_out)
+            for col in join_columns:  # If additional columns are needed for joining results, add them to the index here
+                df_out[col] = df[col]
+                index_columns.append(col)
+            df_out = df_out.set_index(index_columns)
+            # print("df_out2", df_out)
             results.append(df_out)
 
         except (ValueError, Exception) as e:
