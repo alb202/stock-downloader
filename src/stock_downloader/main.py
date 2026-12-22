@@ -305,7 +305,7 @@ def main(sample_num: float | None = None):
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Download and process stock market data", epilog="Hope you like this program")
+    parser = argparse.ArgumentParser(description="Download and process stock market data")
     parser.add_argument("-s", "--sample", type=int, default=None, help="Number of stocks to process for testing")
     args = vars(parser.parse_args())
 
