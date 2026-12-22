@@ -27,3 +27,19 @@ get_indicies = true
 get_dowjones = true
 get_nasdaq100 = true
 get_sp500 = true
+
+[regression_events]
+min_long_days = 360
+max_long_days = 2460
+min_short_days = 15
+max_short_days = 150
+max_short_fraction = 0.5
+min_long_slope = 0.0
+min_long_r = 0.70
+max_short_slope = 0.0
+min_short_r = 0.25
+max_short_stddev_ratio = 3.0
+short_start_touch_tolerance = 0.035
+upper_breach_tolerance = 0.025
+long_index_touch_tolerance = 0.035
+lower_breach_tolerance = 0.025

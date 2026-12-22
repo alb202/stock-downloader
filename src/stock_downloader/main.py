@@ -25,6 +25,7 @@ from stock_downloader.schemas.other_symbols import other_symbols_schema
 from stock_downloader.schemas.price import price_schema
 from stock_downloader.schemas.regression import regression_schema
 from stock_downloader.schemas.regression_indicators import regression_indicators_schema
+from stock_downloader.schemas.regression_events import regression_events_schema
 
 # from stock_downloader.schemas.regression_indicators_ma import regression_indicators_ma_schema
 from stock_downloader.schemas.ta__change import ta__change_schema
@@ -44,6 +45,9 @@ from stock_downloader.technical_analysis.ta_definitions import (
     pattern_columns,
     talib_functions,
 )
+
+from stock_downloader.technical_analysis.regression_events import find_regression_candidates, filter_regression_candidates
+
 
 # from stock_downloader.data.yfinance_sectors import YahooFinanceSectorInfo
 from stock_downloader.technical_analysis.talib import (
@@ -283,6 +287,17 @@ def main(sample_num: float | None = None):
     #     df=regression_indicators_ma_df, mappings=column_mappings.get("regression_indicators_ma")
     # ).sort_values(["symbol", "date"])
 
+    logger.info("Find and filter regression events")
+    regression_events_df = find_regression_candidates(regression_df=regression_df, price_df=price_df, window_size=10)
+    filtered_regression_events_df = (
+        filter_regression_candidates(candidate_df=regression_events_df, parameters=config.get("regression_events"))
+        .sort_values(["symbol", "date", "long_start_date", "short_r_value"], ascending=[True, True, False, False])
+        .drop_duplicates(["symbol", "date"], keep="last")
+    )
+    filtered_regression_events_df = rename_and_select_columns(
+        df=filtered_regression_events_df, mappings=column_mappings.get("regression_events")
+    )
+
     logger.info("Write each dataframe to database")
     write_table(db=db, df=nasdaq_symbols_df, table="nasdaq_symbols")
     write_table(db=db, df=other_symbols_df, table="other_symbols")
@@ -295,6 +310,7 @@ def main(sample_num: float | None = None):
     write_table(db=db, df=ta__ma_ratio_schema.validate(ta__ma_ratio__df), table="ta__ma_ratio")
     write_table(db=db, df=regression_schema.validate(regression_df), table="regression")
     write_table(db=db, df=regression_indicators_schema.validate(regression_indicators_df), table="regression_indicators")
+    write_table(db=db, df=regression_events_schema.validate(filtered_regression_events_df), table="regression_events")
     # write_table(db=db, df=regression_indicators_ma_schema.validate(regression_indicators_ma_df), table="regression_indicators_ma")
     write_table(db=db, df=ma_future_schema.validate(ma_future_df), table="ma_future")
 
