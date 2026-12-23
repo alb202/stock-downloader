@@ -326,4 +326,4 @@ if __name__ == "__main__":
     parser.add_argument("-c", "--config", type=str, default=None, help="Path to alternative config file")
     args = vars(parser.parse_args())
 
-    main(sample_num=args["sample"], config=args["config"])
+    main(sample_num=args["sample"], config=args["config"].strip())
