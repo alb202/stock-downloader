@@ -57,11 +57,11 @@ from stock_downloader.technical_analysis.talib import (
 from stock_downloader.utilities import rename_and_select_columns, validate_folder
 
 
-def main(sample_num: float | None = None):
+def main(sample_num: float | None = None, config: str | None = None):
     logger.info("Running Stock Downloader!")
 
     logger.info("Load the configuration file")
-    config = load_config()
+    config = load_config(file_path=config)
 
     logger.info("Load the data column mapping file")
     column_mappings = load_mappings(name="columns")
@@ -323,6 +323,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Download and process stock market data")
     parser.add_argument("-s", "--sample", type=int, default=None, help="Number of stocks to process for testing")
+    parser.add_argument("-c", "--config", type=str, default=None, help="Path to alternative config file")
     args = vars(parser.parse_args())
 
-    main(sample_num=args["sample"])
+    main(sample_num=args["sample"], config=args["config"])
