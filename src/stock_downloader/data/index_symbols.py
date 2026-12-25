@@ -1,6 +1,8 @@
 from pathlib import Path, PosixPath, WindowsPath
 
-from pandas import DataFrame, read_html
+from pandas import DataFrame, read_html, set_option
+
+set_option("future.no_silent_downcasting", True)
 
 
 class GetIndexSymbols:
@@ -66,6 +68,6 @@ class GetIndexSymbols:
             if not tables:
                 raise ValueError("No tables found on the page.")
             return tables[table]  # First table
-        except (Exception) as e:
+        except Exception as e:
             print(f"Error fetching table: {e}")
             return DataFrame()  # Return empty DataFrame on error

@@ -5,3 +5,9 @@ __pycache__
 .ruff_cache
 .mypy_cache
 talib
+config
+src/analysis
+src/archive
+src/dagster
+src/testing
+src/workflow_manager

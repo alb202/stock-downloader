@@ -20,4 +20,4 @@ RUN uv sync --frozen --no-install-project
 COPY . .
 RUN uv sync --frozen
 
-CMD ["uv", "run", "python", "/app/src/stock_downloader/main.py", "-s 5", "-c /app/src/stock_downloader/config/config_docker.toml"]
+ENTRYPOINT ["uv", "run", "python", "/app/src/stock_downloader/main.py", "-c /app/src/stock_downloader/config/config_docker.toml"]
